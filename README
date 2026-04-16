@@ -1,0 +1,42 @@
+Implementation Process
+
+API Choice: We implemented the Google Gemini API (gemini-2.5-flash) for its high-performance summarization and RAG-like (Retrieval-Augmented Generation) capabilities.
+
+Frontend Logic: The application uses an asynchronous JavaScript fetch architecture to communicate with the Gemini endpoint.
+
+System Instruction Engineering: We designed specific system prompts to ensure the AI differentiates between a "Summary" (key metrics and initiatives) and an "Analysis" (evaluating global citizenship and responsibility).
+
+Connectivity: Tested API response times and implemented exponential backoff retries to handle rate limiting.
+
+Accuracy: Validated generated summaries against original articles to ensure factual consistency regarding corporate sustainability goals.
+
+Instructions for Running the Summarizer
+
+Locate the File: Navigate to the project folder YourGroupNameCOMP308Lab5.
+
+Open index.html: Open the index.html file in any modern web browser (Chrome, Edge, or Firefox).
+
+Input Content: Paste the text of a sustainability article into the provided text area.
+
+Generate Results:
+
+Click "Generate Summary" to produce a concise overview of initiatives.
+
+Click "Deep Analysis" to generate a critical review of the company's role as a global citizen.
+
+View/Copy: The results will appear in the output area; use the "Copy" button to transfer text to your final report.
+
+----------------------------------------------------------------------------
+
+References & inspiration from:
+•	https://medium.com/@pvnsripati/       how-i-built-an-ai-powered-web-app-with-googles-gemini-api-51c01072a110 
+•	Microsoft's Environmental Sustainability
+•	Microsoft's AI for Earth
+•	Amazon's Sustainability Initiatives
+•	Google's Sustainability Efforts
+•	OpenAI Platform Introduction
+•	OpenAI API Reference
+•	https://ai.google.dev/gemini-api/docs/api-key
+•	https://ollama.com/
+•	https://docs.llama-api.com/quickstart
+•	https://ai.google.dev/gemini-api/docs

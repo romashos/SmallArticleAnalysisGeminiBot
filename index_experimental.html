@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Rap Oracle</title>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --text-color: #00FF41;
+            --bg-color: #000000;
+            --container-bg: rgba(25, 25, 25, 0.85);
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'VT323', monospace;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #matrix-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            width: 90%;
+            max-width: 600px;
+            background-color: var(--container-bg);
+            backdrop-filter: blur(2px);
+            border: 1px solid var(--text-color);
+            padding: 40px;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.2);
+            border-radius: 4px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 3rem;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        input {
+            flex-grow: 1;
+            background: transparent;
+            border: 1px solid var(--text-color);
+            color: var(--text-color);
+            padding: 10px;
+            font-family: 'VT323', monospace;
+            font-size: 1.5rem;
+            outline: none;
+        }
+
+        button {
+            background: var(--text-color);
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            font-family: 'VT323', monospace;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: #fff;
+            box-shadow: 0 0 10px #fff;
+        }
+
+        .output-area {
+            min-height: 150px;
+            font-size: 1.8rem;
+            line-height: 1.2;
+            border-top: 1px solid rgba(0, 255, 65, 0.3);
+            padding-top: 20px;
+        }
+
+        .artist-name {
+            display: block;
+            margin-top: 15px;
+            text-align: right;
+            font-style: italic;
+            opacity: 0.8;
+        }
+
+        .blinking-cursor {
+            animation: blink 1s step-end infinite;
+        }
+
+        @keyframes blink {
+            from, to { color: transparent; }
+            50% { color: var(--text-color); }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="matrix-canvas"></canvas>
+
+    <div class="container">
+        <h1>Rap Oracle</h1>
+        <div class="input-group">
+            <input type="text" id="user-input" placeholder="Ask the Oracle..." autocomplete="off">
+            <button id="submit-btn">ENTER</button>
+        </div>
+        <div class="output-area" id="output-text">
+            Waiting for query...<span class="blinking-cursor">_</span>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('matrix-canvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$+-*/=%'\"#&_(),.;:?!\\|{}<>[]^~";
+        const fontSize = 16;
+        const columns = canvas.width / fontSize;
+        const drops = [];
+
+        for (let x = 0; x < columns; x++) {
+            drops[x] = 1;
+        }
+
+        function drawMatrix() {
+            ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = "#0F0";
+            ctx.font = fontSize + "px VT323";
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = characters.charAt(Math.floor(Math.random() * characters.length));
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+
+        setInterval(drawMatrix, 35);
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        const outputElement = document.getElementById('output-text');
+        const inputElement = document.getElementById('user-input');
+        const submitBtn = document.getElementById('submit-btn');
+
+        async function fetchRapQuote() {
+            const question = inputElement.value;
+            if (!question) return;
+
+            outputElement.innerHTML = 'Consulting the mainframe...<span class="blinking-cursor">_</span>';
+            
+            try {
+                const response = await fetch('http://localhost:3000/get-rap-quote', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question })
+                });
+
+                const data = await response.json();
+                const formattedQuote = data.quote.replace(/\n/g, '<br>') + `<br><span class="artist-name">- ${data.artist}</span><span class="blinking-cursor">_</span>`;
+                
+                typeWriter(formattedQuote, outputElement);
+            } catch (error) {
+                outputElement.innerHTML = 'System Error: Connection to Oracle failed.<span class="blinking-cursor">_</span>';
+            }
+        }
+
+        function typeWriter(textWithHtml, element) {
+            const splitIndex = textWithHtml.lastIndexOf('<span class="blinking-cursor">');
+            const textToType = textWithHtml.substring(0, splitIndex);
+            const cursorHtml = textWithHtml.substring(splitIndex);
+
+            let i = 0;
+            element.innerHTML = cursorHtml;
+
+            const typingInterval = setInterval(() => {
+                if (i < textToType.length) {
+                    let current = textToType.substring(0, i + 1);
+                    element.innerHTML = current + cursorHtml;
+                    i++;
+                } else {
+                    clearInterval(typingInterval);
+                }
+            }, 30);
+        }
+
+        submitBtn.addEventListener('click', fetchRapQuote);
+        inputElement.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') fetchRapQuote();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sustainability AI Summarizer</title>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --text-color: #00FF41;
+            --bg-color: #000000;
+            --container-bg: rgba(20, 20, 20, 0.9);
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'VT323', monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        #matrix-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            width: 95%;
+            max-width: 800px;
+            background-color: var(--container-bg);
+            backdrop-filter: blur(4px);
+            border: 1px solid var(--text-color);
+            padding: 30px;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.2);
+            border-radius: 4px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 150px;
+            background: transparent;
+            border: 1px solid var(--text-color);
+            color: var(--text-color);
+            padding: 10px;
+            font-family: 'VT323', monospace;
+            font-size: 1.2rem;
+            outline: none;
+            resize: none;
+            box-sizing: border-box;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            flex: 1;
+            background: var(--text-color);
+            color: #000;
+            border: none;
+            padding: 12px;
+            font-family: 'VT323', monospace;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: #fff;
+            box-shadow: 0 0 10px #fff;
+        }
+
+        .output-area {
+            min-height: 200px;
+            font-size: 1.3rem;
+            line-height: 1.4;
+            border-top: 1px solid rgba(0, 255, 65, 0.3);
+            padding-top: 20px;
+            white-space: pre-wrap;
+        }
+
+        .blinking-cursor {
+            animation: blink 1s step-end infinite;
+        }
+
+        @keyframes blink {
+            from, to { color: transparent; }
+            50% { color: var(--text-color); }
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #000;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--text-color);
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="matrix-canvas"></canvas>
+
+    <div class="container">
+        <h1>SUSTAINABILITY AI</h1>
+        <div class="input-group">
+            <textarea id="user-input" placeholder="Paste article content here for analysis..."></textarea>
+            <div class="btn-row">
+                <button onclick="processArticle('summary')">GENERATE SUMMARY</button>
+                <button onclick="processArticle('analysis')">DEEP ANALYSIS</button>
+            </div>
+        </div>
+        <div class="output-area" id="output-text">
+            System Ready. Awaiting data input...<span class="blinking-cursor">_</span>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('matrix-canvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$+-*/=%#&_";
+        const fontSize = 16;
+        const columns = canvas.width / fontSize;
+        const drops = [];
+
+        for (let x = 0; x < columns; x++) {
+            drops[x] = 1;
+        }
+
+        function drawMatrix() {
+            ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#0F0";
+            ctx.font = fontSize + "px VT323";
+            for (let i = 0; i < drops.length; i++) {
+                const text = characters.charAt(Math.floor(Math.random() * characters.length));
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+
+        setInterval(drawMatrix, 35);
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            const newColumns = canvas.width / fontSize;
+            for (let i = drops.length; i < newColumns; i++) {
+                drops[i] = 1;
+            }
+        });
+
+        const outputElement = document.getElementById('output-text');
+        const inputElement = document.getElementById('user-input');
+
+        async function processArticle(mode) {
+            const text = inputElement.value;
+            if (!text) {
+                outputElement.innerHTML = 'Error: No input text detected.<span class="blinking-cursor">_</span>';
+                return;
+            }
+
+            outputElement.innerHTML = `Initializing ${mode.toUpperCase()} protocol...<br>Parsing corporate sustainability data...<span class="blinking-cursor">_</span>`;
+            
+            try {
+                const response = await fetch('http://localhost:3000/summarize', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text, mode })
+                });
+
+                const data = await response.json();
+                const content = data.content || "No data received.";
+                
+                typeWriter(content + '\n\nAnalysis Complete.<span class="blinking-cursor">_</span>', outputElement);
+            } catch (error) {
+                outputElement.innerHTML = 'System Error: Connection to AI Core failed.<span class="blinking-cursor">_</span>';
+            }
+        }
+
+        function typeWriter(text, element) {
+            let i = 0;
+            element.innerHTML = '';
+            const cursor = '<span class="blinking-cursor">_</span>';
+            
+            const typingInterval = setInterval(() => {
+                if (i < text.length) {
+                    element.innerHTML = text.substring(0, i + 1) + cursor;
+                    i++;
+                    element.scrollTop = element.scrollHeight;
+                } else {
+                    clearInterval(typingInterval);
+                }
+            }, 10);
+        }
+    </script>
+</body>
+</html>

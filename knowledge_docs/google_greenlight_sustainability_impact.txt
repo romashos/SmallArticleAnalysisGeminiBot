@@ -1,0 +1,39 @@
+Green Light optimizes traffic lights to reduce vehicle emissions in cities, helping mitigate climate change and improving urban mobility
+
+Road transportation is responsible for a significant amount of global and urban greenhouse gas emissions. It is especially problematic at city intersections where pollution can be 29 times higher than on open roads. At intersections, half of these emissions come from traffic accelerating after stopping. While some amount of stop-and-go traffic is unavoidable, part of it is preventable through the optimization of traffic light timing configurations. To improve traffic light timing, cities need to either install costly hardware or run manual vehicle counts; both of these solutions are expensive and don’t provide all the necessary information.
+
+Green Light uses AI and Google Maps driving trends, with one of the strongest understandings of global road networks, to model traffic patterns and build intelligent recommendations for city traffic engineers to optimize traffic flow. Early numbers indicate a potential for up to 30% reduction in stops and 10% reduction in greenhouse gas emissions [1]. By optimizing each intersection, and coordinating between adjacent intersections, we can create waves of green lights and help cities further reduce stop-and-go traffic.
+
+Launched in 2023, Green Light is now live in 20 cities across four continents, from Haifa, Israel to Kolkata, India to Hamburg, Germany and recently Boston, USA – and in these intersections we are able to save fuel and lower emissions for up to 47M car rides monthly.
+
+Green Light reflects Google Research's commitment to use AI to address climate change and improve millions of lives in cities around the world.
+How it works
+
+
+1. Understanding the intersection
+
+Building on our decades-long effort to map cities across the world, we can infer existing traffic light parameters including: cycle length, transition time, green split (i.e. right-of-way time and order), coordination and sensor operation (actuation).
+2. Measuring traffic trends 
+
+We create a model to understand how traffic flows through the intersection. This helps us understand typical traffic patterns including patterns of starting and stopping, average wait times at a traffic light, coordination between adjacent intersections (or lack thereof), and how traffic light plans change throughout the day.
+3. Developing recommendations for the city
+
+Using AI, we identify possible adjustments to traffic light timing. We share these adjustments as actionable recommendations with the city. The city’s traffic engineers review the recommendations, approve them, and they can easily implement them in as little as 5 minutes, using the city's existing policies and tools.
+4. Analyzing impact 
+
+We measure how many stops we’ve saved for drivers, and its impact on traffic patterns. We then use industry standards models to calculate the climate impact of these changes. We share this with the partner city and continue monitoring for any future needed changes.
+
+User friendly recommendation interface for partner cities
+
+The Green Light dashboard provides city-specific actionable recommendations, showing supporting trends for each recommendation, with the option to accept or reject the suggestion. After a recommendation has been implemented, the dashboard shows an impact analysis report.
+
+Why bring Green Light to your city?
+
+    A simple, high-impact way for cities to go Green
+    No additional hardware purchase, installation or maintenance required 
+    Automatic coverage, monitoring and optimization of intersections    
+    Trusted source of truth (based on Google Maps driving trends)
+    Clear actionable recommendations and impact reports
+    User friendly interface
+
+If you are a city representative or traffic engineer and are interested in joining the waiting list, please complete this form.
